@@ -3,6 +3,29 @@ const open=async(p)=>{p.on('pageerror',console.log);p.setDefaultTimeout(2000);aw
 (async()=>{
  let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  try{
+  // Auto must still work when Work is much larger than the other collections.
+  for(const width of [1280,375]){
+   const auto=await b.newPage({viewport:{width,height:760}});
+   await auto.addInitScript(()=>localStorage.setItem('recallOS',JSON.stringify([
+    {t:'Fictional project',b:'agenda '.repeat(1000),c:0,time:1700000000000},
+    {t:'Fictional vacation',b:'seaside',c:2,time:1700000001000}
+   ])));
+   await open(auto);
+   if(width<800)await auto.click('#menu');
+   await auto.click('aside .primary');
+   const suggestion=()=>auto.locator('#category option').first().textContent();
+   for(const [title,expected] of [['the is for','Work'],['meeting zorblax quibber','Work'],['travel','Personal'],['zorblax quibber snizzle','Work']]){
+    await auto.fill('#nameBox',title);
+    assert.equal(await suggestion(),'Auto · '+expected,title);
+   }
+   await auto.fill('#bodyBox','seaside');
+   assert.equal(await suggestion(),'Auto · Personal');
+   await auto.fill('#bodyBox','');
+   await auto.click('#editor .primary');
+   assert.equal(await auto.evaluate(()=>JSON.parse(localStorage.getItem('recallOS')).find(d=>d.t==='zorblax quibber snizzle').c),0);
+   await auto.close();
+  }
+
   let p=await b.newPage();await open(p);
   await p.click('aside .primary');await p.fill('#nameBox','Travel Paris');await p.click('#editor .primary');
   await p.reload();await p.click('#aiBtn');await p.fill('#q','Paris');await p.press('#q','Enter');

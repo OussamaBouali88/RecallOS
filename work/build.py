@@ -3,9 +3,17 @@ import re,json,base64
 s=Path('work/app').read_text()
 s=s.replace('category.innerHTML=cats',"""function predict(){
 let samples=['meeting notes client project team work deadline design business roadmap','idea build create app startup concept experiment','family home travel trip shopping friends personal holiday','study course learn research lesson reading book tutorial']
-let tokens=words(nameBox.value+' '+bodyBox.value)
-let scores=samples.map((sample,c)=>{let bag=words(sample+' '+data.filter(d=>d.c===c).map(d=>d.t+' '+d.b).join(' '));return tokens.reduce((sum,k)=>sum+Math.log((1+bag.filter(x=>x===k).length)/(500+bag.length)),0)})
-return scores.indexOf(Math.max(...scores))}
+let tokens=new Set(words(nameBox.value+' '+bodyBox.value))
+// Rank by cosine similarity of distinct words. The note length is common to
+// every score, so only matched words and the collection vocabulary size matter.
+let scores=samples.map((sample,c)=>{
+ let vocabulary=new Set(words(sample+' '+data.filter(d=>d.c===c).map(d=>d.t+' '+d.b).join(' ')))
+ let matches=0
+ for(let word of tokens)if(vocabulary.has(word))matches++
+ return matches/Math.sqrt(vocabulary.size)
+})
+let best=Math.max(...scores)
+return best>0?scores.indexOf(best):0} // Default to Work when nothing matches.
 nameBox.oninput=bodyBox.oninput=()=>category.options[0].text='Auto · '+cats[predict()]
 category.innerHTML='<option>Auto</option>'+cats""").replace('d?.c??Math.max(0,mode-3)','d?d.c+1:Math.max(0,mode-2);category.options[0].text="Auto"').replace('c:category.selectedIndex,','c:category.selectedIndex?category.selectedIndex-1:predict(),')
 def icon(n):return Path('work/node_modules/lucide-static/icons/'+n+'.svg').read_text()
