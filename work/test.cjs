@@ -30,6 +30,20 @@ const open=async(p)=>{p.on('pageerror',console.log);p.setDefaultTimeout(2000);aw
    await imported.close();
   }
 
+  // Search results are announced through a polite live region.
+  {
+   const live=await b.newPage();await open(live);
+   await live.click('aside .primary');await live.fill('#nameBox','Travel Paris');await live.click('#editor .primary');
+   await live.fill('#q','Paris');
+   assert.strictEqual((await live.innerText('#resultStatus')).trim(),'','nothing is announced while typing');
+   await live.press('#q','Enter');
+   assert.strictEqual((await live.locator('#resultStatus').textContent()).trim(),'1 result found');
+   await live.fill('#q','zzzz');await live.press('#q','Enter');
+   assert.strictEqual((await live.locator('#resultStatus').textContent()).trim(),'No memories found');
+   assert.strictEqual(await live.getAttribute('#resultStatus','aria-live'),'polite');
+   await live.close();
+  }
+
   // Editing a fictional note must not change its age, identity, or sample status.
   for(const width of [1280,375]){
    const edited=await b.newPage({viewport:{width,height:760}});
