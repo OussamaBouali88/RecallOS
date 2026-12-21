@@ -43,6 +43,21 @@ const open=async(p)=>{p.on('pageerror',console.log);p.setDefaultTimeout(2000);aw
    assert.strictEqual(await live.getAttribute('#resultStatus','aria-live'),'polite');
    await live.close();
   }
+  // Toggling Local AI must not submit a draft search or leave the current view.
+  {
+   const ai=await b.newPage();await open(ai);
+   await ai.fill('#q','Paris');
+   await ai.click('#aiBtn');
+   assert.strictEqual(await ai.inputValue('#q'),'Paris','draft text is kept');
+   assert.strictEqual(await ai.evaluate(()=>query),'','draft is not submitted');
+   assert.strictEqual(await ai.innerText('#heading'),'Press Enter to search','draft is not turned into a search');
+   await ai.press('#q','Enter');await ai.click('#aiBtn');
+   assert.strictEqual(await ai.evaluate(()=>query),'Paris','a submitted search stays active');
+   await ai.click('#nav button:nth-child(3)');
+   await ai.evaluate(()=>toggleAI());
+   assert.strictEqual(await ai.innerText('#heading'),'Favorites','Favorites stays open');
+   await ai.close();
+  }
 
   // Editing a fictional note must not change its age, identity, or sample status.
   for(const width of [1280,375]){

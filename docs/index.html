@@ -355,7 +355,7 @@ function statusAI(msg){
 statusAI()
 function stopAI(){serial++;scores=[];engine?.terminate();engine=null;statusAI()}
 function toggleAI(){
- enabled=!enabled;localStorage.semantic=enabled?'on':'off';stopAI();searchFor(q.value)
+ enabled=!enabled;localStorage.semantic=enabled?'on':'off';stopAI();if(query)searchFor(query)
 }
 function semantic(){
  const id=++serial
