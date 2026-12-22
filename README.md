@@ -12,6 +12,8 @@
 
 RecallOS is a local-first notebook that runs in your browser. Save ideas, meeting notes and travel plans, organize them into collections, and search by keyword or meaning. No account or API key is required.
 
+When you save a new note with **Auto**, RecallOS suggests a collection based on words in the title and body. If no words match, it defaults to **Work**. You can choose another collection before saving.
+
 ## Try semantic search
 
 Open the [demo](https://wareeday.github.io/RecallOS/) with the sample notes, leave **Local AI** on and search for **vacation in Asia**. The top result is **Japan trip itinerary**, even though neither “vacation” nor “Asia” appears in the note. Turn Local AI off to compare the same query using keywords alone.

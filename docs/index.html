@@ -342,9 +342,17 @@ addEventListener('storage',e=>{
 for(let i=0;i<12;i++)logo.innerHTML+='<rect x="15" y="1" width="6" height="12" rx="3" fill="currentColor" transform="rotate('+i*30+' 18 18)"/>'
 function predict(){
 let samples=['meeting notes client project team work deadline design business roadmap','idea build create app startup concept experiment','family home travel trip shopping friends personal holiday','study course learn research lesson reading book tutorial']
-let tokens=words(nameBox.value+' '+bodyBox.value)
-let scores=samples.map((sample,c)=>{let bag=words(sample+' '+data.filter(d=>d.c===c).map(d=>d.t+' '+d.b).join(' '));return tokens.reduce((sum,k)=>sum+Math.log((1+bag.filter(x=>x===k).length)/(500+bag.length)),0)})
-return scores.indexOf(Math.max(...scores))}
+let tokens=new Set(words(nameBox.value+' '+bodyBox.value))
+// Rank by cosine similarity of distinct words. The note length is common to
+// every score, so only matched words and the collection vocabulary size matter.
+let scores=samples.map((sample,c)=>{
+ let vocabulary=new Set(words(sample+' '+data.filter(d=>d.c===c).map(d=>d.t+' '+d.b).join(' ')))
+ let matches=0
+ for(let word of tokens)if(vocabulary.has(word))matches++
+ return matches/Math.sqrt(vocabulary.size)
+})
+let best=Math.max(...scores)
+return best>0?scores.indexOf(best):0} // Default to Work when nothing matches.
 nameBox.oninput=bodyBox.oninput=()=>category.options[0].text='Auto · '+cats[predict()]
 category.innerHTML='<option>Auto</option>'+cats.map(x=>'<option>'+x+'</option>').join('')
 let engine,serial=0,scores=[],enabled=localStorage.semantic!=='off'
